@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>6/45 로또 시스템</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 80%; max-width: 600px; text-align: center; }
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        .btn-buy { color: white; border: none; padding: 12px 25px; border-radius: 5px; font-size: 18px; cursor: pointer; transition: 0.3s; margin: 10px; width: 200px; }
+        .btn-auto { background-color: #3498db; }
+        .btn-manual { background-color: #2ecc71; }
+        .btn-buy:hover { opacity: 0.8; }
+        .section { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+        input { padding: 12px; width: 80%; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px; font-size: 16px; text-align: center; }
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; margin: 10px 0; padding: 15px; border-radius: 8px; border-left: 5px solid #3498db; text-align: left; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .time { color: #888; font-size: 11px; float: right; }
+        .badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; color: white; margin-left: 10px; font-weight: bold; }
+        .auto-bg { background-color: #3498db; }
+        .manual-bg { background-color: #2ecc71; }
+        
+        .status-tag { margin-left: 15px; font-weight: bold; font-size: 15px; }
+        .rank-1 { color: #ff3333; font-size: 16px; text-shadow: 1px 1px 2px #ffcccc; } /* 1등: 빨간색 */
+        .rank-2 { color: #ff9900; } /* 2등: 주황색 */
+        .rank-3 { color: #d4af37; background-color: #fff9e6; padding: 2px 6px; border-radius: 4px; } /* 3등: 금색/노란색 계열 */
+        .rank-normal { color: #2c3e50; } /* 4,5등: 일반 어두운 색 */
+        .rank-fail { color: #000000; font-weight: normal; } /* 낙첨: 검은색 기본 */
+        .rank-wait { color: #7f8c8d; font-style: italic; } /* 추첨 대기: 회색 */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❧ 6/45 로또 ☙ </h1>
+
+        <div class="section">
+            <h2 style="color: #e74c3c;">현재 [ {{ next_round }}회차 ] 응모 가능</h2>
+            
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="mode" value="auto">
+                <button type="submit" class="btn-buy btn-auto">자동 번호 구매</button>
+            </form>
+
+            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 20px 0;">
+
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="mode" value="manual">
+                <input type="text" name="manual_nums" placeholder="예: 1, 10, 22, 33, 41, 44" required>
+                <p style="color: #666; font-size: 13px; margin-top: -5px; margin-bottom: 15px;">
+                    ※ 1~45 사이의 숫자 6개를 쉼표(,)로 구분하여 입력해 주세요.
+                </p>
+                <button type="submit" class="btn-buy btn-manual">수동 번호 구매</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h3>❥최근 추첨된 당첨 번호</h3>
+            {% if latest_draw %}
+                <p><strong>{{ latest_draw.round_number }}회차 당첨 번호:</strong> <span style="font-size: 20px; color: #2980b9;">{{ latest_draw.numbers }}</span></p>
+            {% else %}
+                <p>아직 진행된 추첨 내역이 없습니다.</p>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h3>❥나의 복권 구매 및 결과 내역</h3>
+            <ul>
+                {% for ticket in tickets %}
+                <li>
+                    <strong>번호:</strong> {{ ticket.numbers }}
+                    {% if ticket.is_auto %}
+                        <span class="badge auto-bg">자동</span>
+                    {% else %}
+                        <span class="badge manual-bg">수동</span>
+                    {% endif %}
+                    
+                    <span class="status-tag {{ ticket.rank_class }}">[{{ ticket.status_text }}]</span>
+
+                    <span class="time">{{ ticket.created_at|date:"Y-m-d H:i" }}</span>
+                </li>
+                {% empty %}
+                    <li style="text-align: center;">구매 내역이 없습니다.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
